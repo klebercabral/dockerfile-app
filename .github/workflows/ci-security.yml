@@ -21,11 +21,10 @@ jobs:
   build-scan-sign:
     runs-on: ubuntu-latest
 
-    # PRs não publicam nem assinam: só recebem leitura.
     permissions:
       contents: read
-      packages: ${{ github.event_name == 'pull_request' && 'read' || 'write' }}
-      id-token: ${{ github.event_name == 'pull_request' && 'none' || 'write' }}
+      packages: write
+      id-token: write
 
     steps:
       - name: Checkout

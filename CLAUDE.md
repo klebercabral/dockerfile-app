@@ -31,7 +31,7 @@ Runs on push/PR to `main` and on manual dispatch. Single job `build-scan-sign` d
 
 All scan reports (Dockle, Trivy vuln, Trivy secret, SBOM) are uploaded as workflow artifacts even on failure (`if: always()`), so check those artifacts first when the pipeline fails a gate.
 
-Tool versions are pinned via workflow `env` vars (`TRIVY_VERSION`, `DOCKLE_VERSION` + `DOCKLE_SHA256`, `COSIGN_VERSION`) — bump these deliberately (update `DOCKLE_SHA256` together with `DOCKLE_VERSION`). Third-party actions are pinned by commit SHA (tag kept as a comment); Dependabot (`.github/dependabot.yml`) proposes updates for actions and base images. The job gets read-only `packages`/`id-token` permissions on PRs.
+Tool versions are pinned via workflow `env` vars (`TRIVY_VERSION`, `DOCKLE_VERSION` + `DOCKLE_SHA256`, `COSIGN_VERSION`) — bump these deliberately (update `DOCKLE_SHA256` together with `DOCKLE_VERSION`). Third-party actions are pinned by commit SHA (tag kept as a comment); Dependabot (`.github/dependabot.yml`) proposes updates for actions and base images.
 
 ## Dockerfile conventions to preserve
 
