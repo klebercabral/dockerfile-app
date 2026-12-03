@@ -24,14 +24,14 @@ There is no separate test suite, linter, or package manager in this repo — val
 Runs on push/PR to `main` and on manual dispatch. Single job `build-scan-sign` does, in order:
 
 1. **Build** the image locally (tagged `<registry>/<repo>:<short-sha>`, lowercased).
-2. **Dockle** — CIS Docker Benchmark scan (`--exit-level fatal` fails the build).
-3. **Trivy vulnerability scan** — `severity: CRITICAL`, `ignore-unfixed: true`, fails the build on findings.
-4. **Trivy secret scan** — `severity: CRITICAL`, fails the build on findings.
+2. **Dockle** — CIS Docker Benchmark scan (`--exit-level warn` fails the build; the tarball is verified against `DOCKLE_SHA256`).
+3. **Trivy vulnerability scan** — `severity: HIGH,CRITICAL`, `ignore-unfixed: true`, fails the build on findings.
+4. **Trivy secret scan** — `severity: HIGH,CRITICAL`, fails the build on findings.
 5. On `main` pushes only (not PRs): login to GHCR, push `:sha` and `:latest`, sign the image keylessly with **Cosign**, generate a CycloneDX **SBOM** via Trivy, and attach the SBOM as a signed Cosign attestation.
 
 All scan reports (Dockle, Trivy vuln, Trivy secret, SBOM) are uploaded as workflow artifacts even on failure (`if: always()`), so check those artifacts first when the pipeline fails a gate.
 
-Tool versions are pinned via workflow `env` vars (`TRIVY_VERSION`, `DOCKLE_VERSION`, `COSIGN_VERSION`) — bump these deliberately rather than letting them float.
+Tool versions are pinned via workflow `env` vars (`TRIVY_VERSION`, `DOCKLE_VERSION` + `DOCKLE_SHA256`, `COSIGN_VERSION`) — bump these deliberately (update `DOCKLE_SHA256` together with `DOCKLE_VERSION`). Third-party actions are pinned by commit SHA (tag kept as a comment); Dependabot (`.github/dependabot.yml`) proposes updates for actions and base images.
 
 ## Dockerfile conventions to preserve
 
@@ -46,4 +46,4 @@ The current `Dockerfile` follows several hardening practices; keep these when ed
 - `HEALTHCHECK` and `STOPSIGNAL SIGTERM` are explicitly defined.
 - `ENTRYPOINT` (not `CMD`) is used to run the binary.
 
-Any change to the Dockerfile should be expected to pass the Dockle/Trivy gates above — e.g. avoid reintroducing root ownership, dropping the non-root user, or adding fixable CRITICAL-severity packages.
+Any change to the Dockerfile should be expected to pass the Dockle/Trivy gates above — e.g. avoid reintroducing root ownership, dropping the non-root user, or adding fixable HIGH or CRITICAL-severity packages.

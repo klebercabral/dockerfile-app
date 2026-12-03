@@ -1,0 +1,10 @@
+.git
+.github
+.gitignore
+.cursorrules
+*.md
+Dockerfile*
+.env
+.env.*
+*.pem
+*.key

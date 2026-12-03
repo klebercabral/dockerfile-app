@@ -11,6 +11,7 @@ env:
   IMAGE_NAME: ${{ github.repository }}
   TRIVY_VERSION: '0.71.1'
   DOCKLE_VERSION: '0.4.15'
+  DOCKLE_SHA256: '8bfc9183d1d3d67800edb45bea4bb63ddf1d28bec5f89944075a07007d79caad'  # dockle_0.4.15_Linux-64bit.tar.gz
   COSIGN_VERSION: 'v2.4.1'
 
 permissions:
@@ -27,7 +28,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set image tags
         id: vars
@@ -44,6 +47,7 @@ jobs:
         run: |
           curl -fsSL -o dockle.tar.gz \
             "https://github.com/goodwithtech/dockle/releases/download/v${DOCKLE_VERSION}/dockle_${DOCKLE_VERSION}_Linux-64bit.tar.gz"
+          echo "${DOCKLE_SHA256}  dockle.tar.gz" | sha256sum -c -
           tar zxf dockle.tar.gz dockle
           sudo mv dockle /usr/local/bin/dockle
           dockle --version
@@ -53,7 +57,7 @@ jobs:
           IMAGE="${{ steps.vars.outputs.image_lower }}:${{ steps.vars.outputs.sha_short }}"
           dockle \
             --exit-code 1 \
-            --exit-level fatal \
+            --exit-level warn \
             --format json \
             --output dockle-report.json \
             "${IMAGE}"
@@ -66,7 +70,7 @@ jobs:
 
       - name: Upload Dockle report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: dockle-report
           path: dockle-report.json
@@ -78,7 +82,7 @@ jobs:
           image-ref: "${{ steps.vars.outputs.image_lower }}:${{ steps.vars.outputs.sha_short }}"
           version: "v${{ env.TRIVY_VERSION }}"
           scanners: vuln
-          severity: CRITICAL
+          severity: HIGH,CRITICAL
           exit-code: '1'
           ignore-unfixed: true
           format: json
@@ -86,7 +90,7 @@ jobs:
 
       - name: Upload Trivy vuln report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: trivy-vuln-report
           path: trivy-vuln-report.json
@@ -98,7 +102,7 @@ jobs:
           image-ref: "${{ steps.vars.outputs.image_lower }}:${{ steps.vars.outputs.sha_short }}"
           version: "v${{ env.TRIVY_VERSION }}"
           scanners: secret
-          severity: CRITICAL
+          severity: HIGH,CRITICAL
           exit-code: '1'
           format: json
           output: trivy-secret-report.json
@@ -106,7 +110,7 @@ jobs:
 
       - name: Upload Trivy secret report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: trivy-secret-report
           path: trivy-secret-report.json
@@ -114,7 +118,7 @@ jobs:
 
       - name: Login to GHCR
         if: github.event_name != 'pull_request'
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
@@ -134,7 +138,7 @@ jobs:
 
       - name: Install Cosign
         if: github.event_name != 'pull_request'
-        uses: sigstore/cosign-installer@v4.1.2
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
         with:
           cosign-release: ${{ env.COSIGN_VERSION }}
 
@@ -157,7 +161,7 @@ jobs:
           skip-setup-trivy: true
 
       - name: Upload SBOM artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: sbom-cyclonedx
           path: sbom-cyclonedx.json

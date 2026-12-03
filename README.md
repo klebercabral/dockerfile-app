@@ -20,9 +20,9 @@ docker run --rm myapp
 A cada push/PR para `main` (ou disparo manual), o workflow `ci-security.yml`:
 
 1. Builda a imagem localmente.
-2. Roda **Dockle** (CIS Docker Benchmark) — falha em achados `fatal`.
-3. Roda **Trivy** (scan de vulnerabilidades CRITICAL) — falha se encontrar CVEs críticas corrigíveis.
-4. Roda **Trivy** (scan de segredos CRITICAL) — falha se encontrar segredos expostos.
+2. Roda **Dockle** (CIS Docker Benchmark) — falha em achados `warn` ou superiores; o binário é verificado por SHA256.
+3. Roda **Trivy** (scan de vulnerabilidades HIGH e CRITICAL) — falha se encontrar CVEs corrigíveis dessa gravidade.
+4. Roda **Trivy** (scan de segredos HIGH e CRITICAL) — falha se encontrar segredos expostos.
 5. Em push para `main` (não em PR): publica a imagem no GHCR, assina com **Cosign** (keyless) e gera/anexa um **SBOM** (CycloneDX) como attestation assinada.
 
 Relatórios de cada scan (Dockle, Trivy, SBOM) ficam disponíveis como artifacts do workflow, mesmo quando o job falha.
