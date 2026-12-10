@@ -8,7 +8,7 @@ RUN echo 'package main; import "fmt"; func main() { fmt.Println("Pipeline Segura
 
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o myapp main.go
 
-FROM alpine:3.24
+FROM alpine:3.25
 
 RUN apk update && apk upgrade --no-cache && rm -rf /var/cache/apk/*
 
